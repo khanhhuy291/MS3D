@@ -29,8 +29,8 @@ def signature(value):
     return hashlib.sha256(json.dumps(value, sort_keys=True).encode()).hexdigest()
 
 
-def detector(source, head, sweeps, checkpoint=None):
-    stem = f'uda_pv_rcnn_plusplus_resnet_{head}'
+def detector(source, head, sweeps, checkpoint=None, architecture="pv_rcnn_plusplus_resnet"):
+    stem = f'uda_{architecture}_{head}'
     features = ['x', 'y', 'z']
     if sweeps == 10:
         features.append('timestamp')

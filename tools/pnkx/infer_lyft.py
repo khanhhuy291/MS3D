@@ -12,6 +12,8 @@ def main():
     parser.add_argument('--merged', action='store_true', help='Five-LiDAR input and legacy default directory')
     parser.add_argument('--input-dir', type=Path)
     parser.add_argument('--output', type=Path)
+    parser.add_argument('--architecture', choices=['pv_rcnn_plusplus_resnet', 'voxel_rcnn'], default='pv_rcnn_plusplus_resnet')
+    parser.add_argument('--head', choices=['anchorhead', 'centerhead'], default='centerhead')
     parser.add_argument('--checkpoint', type=Path)
     parser.add_argument('--resume', action='store_true')
     args = parser.parse_args()
@@ -19,8 +21,9 @@ def main():
     out = args.output or source
     out.mkdir(parents=True, exist_ok=True)
     keys = json.loads((source/'manifest.json').read_text())
-    model, dataset, classes, info = detector('lyft', 'centerhead', 1, args.checkpoint)
-    info.update(model='Lyft 5 LiDAR' if args.merged else 'Lyft top', script=digest(Path(__file__)))
+    model, dataset, classes, info = detector('lyft', args.head, 1, args.checkpoint, args.architecture)
+    info.update(model=f"Lyft {args.architecture} {args.head} " + ('5 LiDAR' if args.merged else 'top'),
+                script=digest(Path(__file__)))
     for index, key in enumerate(keys, 1):
         path = (source/'points'/key).with_suffix('.bin')
         dest = (out/'predictions'/key).with_suffix('.npz')

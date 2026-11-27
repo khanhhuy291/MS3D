@@ -1,4 +1,4 @@
-"""Render paired BEV panels per chunk and evaluate source car/pedestrian."""
+"""Render paired BEV panels and evaluate predictions mapped to PNKX classes."""
 import argparse
 import json
 from itertools import groupby
@@ -30,15 +30,16 @@ model_title = json.loads(run_info.read_text())['model'] if run_info.exists() els
 video_name = model_title.replace(' ','_').lower() if run_info.exists() else ('lyft_5lidar' if args.merged else 'lyft_top')
 from pnkx_metrics import CenterDistanceAP
 
-colors = {'car':'#ffa83f', 'truck':'#eb68b6', 'bus':'#bf93ff', 'rider':'#63e69e',
-          'motorcycle':'#f9e666', 'bicycle':'#4edddd', 'pedestrian':'#73b9ff'}
+class_mapping = {'car': 'car', 'truck': 'car', 'bus': 'car',
+                 'motorcycle': 'rider', 'bicycle': 'rider', 'pedestrian': 'pedestrian'}
+colors = {'car': '#ffad32', 'rider': '#ef4444', 'pedestrian': '#2563c4'}
 try:
     font = None if args.metrics_only else ImageFont.truetype('DejaVuSans.ttf', 17)
 except OSError:
     font = ImageFont.load_default()
 side = 768
 scale = side / 150.4
-classes = ('car', 'pedestrian')
+classes = ('car', 'rider', 'pedestrian')
 evaluator = CenterDistanceAP(classes)
 
 def eval_entry(boxes, names, scores=None):
@@ -73,7 +74,7 @@ for chunk, group in groupby(keys, key=lambda k:k.parent):
     frames = list(group)
     times = np.array([int(k.name.replace('-','')) for k in frames],dtype=np.int64)
     fps = round(1e9/np.median(np.diff(times)),2) if len(times)>1 else 5
-    dest = out/'video'/chunk/f'{video_name}_score{args.score:g}.mp4'
+    dest = out/'video'/chunk/f'{video_name}_pnkx_classes_score{args.score:g}.mp4'
     if not args.metrics_only:
         dest.parent.mkdir(parents=True,exist_ok=True)
     cmd = ['ffmpeg','-y','-loglevel','error','-f','rawvideo','-pix_fmt','rgb24','-s','1536x832',
@@ -86,6 +87,7 @@ for chunk, group in groupby(keys, key=lambda k:k.parent):
             names = np.array([r[7].lower() for r in rows],dtype=str)
             with np.load((out/'predictions'/key).with_suffix('.npz')) as pred:
                 boxes, scores, labels = pred['boxes'], pred['scores'], pred['names']
+            labels = np.array([class_mapping.get(str(name).lower(), str(name).lower()) for name in labels])
             if not np.isfinite(boxes).all() or not np.isfinite(scores).all():
                 raise ValueError(key)
             evaluator.update(eval_entry(gt,names), eval_entry(boxes,labels,scores))
@@ -113,5 +115,5 @@ for chunk, group in groupby(keys, key=lambda k:k.parent):
             dest.with_suffix('.partial.mp4').replace(dest)
             print(dest)
 metrics = evaluator.compute()
-(out/('subset_center_ap.json' if args.frame_list else 'center_ap.json')).write_text(json.dumps(metrics,indent=2))
+(out/('subset_center_ap_pnkx_classes.json' if args.frame_list else 'center_ap_pnkx_classes.json')).write_text(json.dumps(metrics,indent=2))
 print(json.dumps(metrics,indent=2))

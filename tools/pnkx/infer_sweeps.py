@@ -13,6 +13,7 @@ from detection import cached, detector, digest, finish, predict, signature
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--architecture', choices=['pv_rcnn_plusplus_resnet', 'voxel_rcnn'], default='pv_rcnn_plusplus_resnet')
     parser.add_argument('--head', choices=['anchorhead','centerhead'], required=True)
     parser.add_argument('--merged-dir', type=Path, required=True)
     parser.add_argument('--sweep-dir', type=Path, required=True)
@@ -27,8 +28,8 @@ def main():
     merged = args.merged_dir.resolve()
     sweep_dir = args.sweep_dir.resolve()
     out = args.output.resolve()
-    model, dataset, classes, info = detector('nuscenes', args.head, 10, args.checkpoint)
-    info.update(model=f'nuScenes {args.head} 10-sweep', points_per_sweep=args.points_per_sweep,
+    model, dataset, classes, info = detector('nuscenes', args.head, 10, args.checkpoint, args.architecture)
+    info.update(model=f'nuScenes {args.architecture} {args.head} 10-sweep', points_per_sweep=args.points_per_sweep,
                 script=digest(Path(__file__)))
 
     @lru_cache(maxsize=10)
