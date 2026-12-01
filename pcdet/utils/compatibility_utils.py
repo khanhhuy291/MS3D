@@ -165,6 +165,10 @@ def get_target_domain_cfg(cfg, dataset_name, sweeps, custom_target_scenes=False,
     elif dataset_name == 'custom':
         target_base_config = load_yaml('/MS3D/tools/cfgs/dataset_configs/custom_dataset_da.yaml')
         target_base_config['MAX_SWEEPS'] = sweeps
+    elif dataset_name == 'pnkx':
+        config_path = Path(__file__).resolve().parents[2] / 'tools/cfgs/dataset_configs/pnkx_dataset_da.yaml'
+        target_base_config = load_yaml(str(config_path))
+        target_base_config['MAX_SWEEPS'] = sweeps
     else:
         raise NotImplementedError
 

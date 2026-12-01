@@ -1,0 +1,30 @@
+DATASET: PNKXDataset
+DATA_PATH: ../data/pnkx
+INFO_PATH: pnkx_infos_val.pkl
+LOAD_INTERVAL: 1
+MAX_SWEEPS: 1
+POINT_CLOUD_RANGE: [-75.2, -75.2, -2, 75.2, 75.2, 4]
+DATA_SPLIT: {train: train, test: val}
+POINT_FEATURE_ENCODING:
+  encoding_type: absolute_coordinates_encoding
+  src_feature_list: [x, y, z, intensity, timestamp]
+  used_feature_list: [x, y, z, timestamp]
+# Preserve the source head's class order and names. Map to PNKX only after inference.
+CLASS_NAMES: [car, truck, bus, motorcycle, bicycle, pedestrian]
+CLASS_MAPPING:
+  car: car
+  truck: truck
+  bus: bus
+  motorcycle: motorcycle
+  bicycle: bicycle
+  pedestrian: pedestrian
+DATA_AUGMENTOR:
+  DISABLE_AUG_LIST: [placeholder]
+  AUG_CONFIG_LIST: []
+DATA_PROCESSOR:
+  - NAME: mask_points_and_boxes_outside_range
+    REMOVE_OUTSIDE_BOXES: true
+  - NAME: shuffle_points
+    SHUFFLE_ENABLED: {train: true, test: false}
+  - NAME: transform_points_to_voxels_placeholder
+    VOXEL_SIZE: [0.1, 0.1, 0.15]

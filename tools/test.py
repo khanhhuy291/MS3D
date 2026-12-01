@@ -43,7 +43,7 @@ def parse_config():
     parser.add_argument('--infer_time', action='store_true', default=False, help='calculate inference latency')
 
     # Load in target dataset with additional cfgs
-    parser.add_argument('--target_dataset', type=str, default=None, help='select from: nuscenes, waymo_single, waymo_multi, lyft or custom')
+    parser.add_argument('--target_dataset', type=str, default=None, help='select from: nuscenes, waymo, kitti_raw, lyft, custom or pnkx')
     parser.add_argument('--custom_target_scenes', action='store_true', help='use ms3d custom target domain dataset')    
     parser.add_argument('--sweeps', type=int, default=1, help='number of accumulated frames including current frame')
     parser.add_argument('--use_tta', type=int, default=0, help='select test-time augmentation -> 0: no_tta, 1: rwf, 2: rwr, 3: rwr+rwf')
